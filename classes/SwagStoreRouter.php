@@ -166,7 +166,7 @@ class SwagStoreRouter
         $html = str_replace('src="assets/swag.js"', 'src="' . $assetBaseSlash . 'swag.js"', $html);
 
         require_once __DIR__ . '/SwagStoreCatalog.php';
-        $cat = (new SwagStoreCatalog($this->grav, $this->config))->getCatalog(false);
+        $cat = (new SwagStoreCatalog($this->grav, $this->config))->getCatalog(false, false);
         $storeName = trim((string) ($cat['storeName'] ?? ''));
         if ($storeName !== '' && str_contains($html, '<h1>Swag Store</h1>')) {
             $html = str_replace('<h1>Swag Store</h1>', '<h1>' . htmlspecialchars($storeName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h1>', $html);

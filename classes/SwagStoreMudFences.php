@@ -120,9 +120,28 @@ class SwagStoreMudFences
 
     private static function inline(string $value): string
     {
-        $value = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $value) ?? $value;
-        $value = preg_replace('/\[(.+?)\]\((.+?)\)/', '<a href="$2">$1</a>', $value) ?? $value;
-        $value = preg_replace('/`([^`]+)`/', '<code>$1</code>', $value) ?? $value;
+        $value = preg_replace_callback(
+            '/\*\*(.+?)\*\*/s',
+            static fn (array $m): string => '<strong>' . self::esc($m[1]) . '</strong>',
+            $value
+        ) ?? $value;
+        $value = preg_replace_callback(
+            '/\[(.+?)\]\((.+?)\)/',
+            static function (array $m): string {
+                $url = trim($m[2]);
+                if (!preg_match('#^https?://#i', $url)) {
+                    return self::esc($m[0]);
+                }
+
+                return '<a href="' . self::esc($url) . '">' . self::esc($m[1]) . '</a>';
+            },
+            $value
+        ) ?? $value;
+        $value = preg_replace_callback(
+            '/`([^`]+)`/',
+            static fn (array $m): string => '<code>' . self::esc($m[1]) . '</code>',
+            $value
+        ) ?? $value;
 
         return $value;
     }

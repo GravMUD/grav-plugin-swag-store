@@ -24,13 +24,11 @@ class SwagStorePlugin extends Plugin
             'onMudFenceRender' => ['onMudFenceRender', 0],
         ];
 
-        if (self::supportsGravApiBridge()) {
-            $events['onApiRegisterRoutes'] = ['onApiRegisterRoutes', 0];
-            $events['onApiCollectPublicRoutes'] = ['onApiCollectPublicRoutes', 0];
-            $events['onApiSidebarItems'] = ['onApiSidebarItems', 0];
-            $events['onApiPluginPageInfo'] = ['onApiPluginPageInfo', 0];
-            $events['onApiAdminSettingsPanels'] = ['onApiAdminSettingsPanels', 0];
-        }
+        $events['onApiRegisterRoutes'] = ['onApiRegisterRoutes', 0];
+        $events['onApiCollectPublicRoutes'] = ['onApiCollectPublicRoutes', 0];
+        $events['onApiSidebarItems'] = ['onApiSidebarItems', 0];
+        $events['onApiPluginPageInfo'] = ['onApiPluginPageInfo', 0];
+        $events['onApiAdminSettingsPanels'] = ['onApiAdminSettingsPanels', 0];
 
         return $events;
     }
@@ -42,12 +40,7 @@ class SwagStorePlugin extends Plugin
             return [];
         }
 
-        $cfg = (array) $grav['config']->get('plugins.swag-store', []);
-        if ($cfg !== []) {
-            return $cfg;
-        }
-
-        return (array) $grav['config']->get('plugins.grav-mud-swag-store', []);
+        return (array) $grav['config']->get('plugins.swag-store', []);
     }
 
     public function onPluginsInitializedEarly(): void
@@ -110,7 +103,7 @@ class SwagStorePlugin extends Plugin
 
     public function onApiRegisterRoutes(Event $event): void
     {
-        if (!$this->isEnabled()) {
+        if (!self::supportsGravApiBridge() || !$this->isEnabled()) {
             return;
         }
 
@@ -134,7 +127,7 @@ class SwagStorePlugin extends Plugin
 
     public function onApiSidebarItems(Event $event): void
     {
-        if (!$this->isEnabled() || !$this->canUseAdmin2($event['user'] ?? null)) {
+        if (!self::supportsGravApiBridge() || !$this->isEnabled() || !$this->canUseAdmin2($event['user'] ?? null)) {
             return;
         }
 
@@ -152,6 +145,10 @@ class SwagStorePlugin extends Plugin
 
     public function onApiPluginPageInfo(Event $event): void
     {
+        if (!self::supportsGravApiBridge()) {
+            return;
+        }
+
         $plugin = (string) ($event['plugin'] ?? '');
         if (!$this->isEnabled() || $plugin !== self::ADMIN_PAGE_SLUG) {
             return;
@@ -167,7 +164,7 @@ class SwagStorePlugin extends Plugin
 
     public function onApiAdminSettingsPanels(Event $event): void
     {
-        if (!$this->isEnabled() || !$this->canUseAdmin2($event['user'] ?? null, true)) {
+        if (!self::supportsGravApiBridge() || !$this->isEnabled() || !$this->canUseAdmin2($event['user'] ?? null, true)) {
             return;
         }
 
@@ -179,8 +176,8 @@ class SwagStorePlugin extends Plugin
             'description' => 'Printify sync, pop-up checkout, Messenger swag tags',
             'icon' => 'fa-bag-shopping',
             'blueprint' => 'swag-store-settings',
-            'data_endpoint' => '/config/plugins/swag-store',
-            'save_endpoint' => '/config/plugins/swag-store',
+            'data_endpoint' => '/swag-store/admin/config',
+            'save_endpoint' => '/swag-store/admin/config',
             'priority' => 14,
         ];
         $event['panels'] = $panels;
@@ -206,7 +203,7 @@ class SwagStorePlugin extends Plugin
 
     public function onApiCollectPublicRoutes(Event $event): void
     {
-        if (!$this->isEnabled()) {
+        if (!self::supportsGravApiBridge() || !$this->isEnabled()) {
             return;
         }
 

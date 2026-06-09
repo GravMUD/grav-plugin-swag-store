@@ -69,7 +69,7 @@ class SwagStoreAdminBridgeController extends AbstractApiController
         $cfg = (array) $this->config->get('plugins.swag-store', []);
         $catalog = new SwagStoreCatalog($this->grav, $cfg);
 
-        return ApiResponse::create($catalog->getCatalog(false));
+        return ApiResponse::create($catalog->getCatalog(false, false));
     }
 
     public function status(ServerRequestInterface $request): ResponseInterface
@@ -105,6 +105,14 @@ class SwagStoreAdminBridgeController extends AbstractApiController
     }
 
     /** @return array<string, mixed> */
+    public static function redactConfig(array $cfg): array
+    {
+        unset($cfg['printify_api_token']);
+
+        return $cfg;
+    }
+
+    /** @return array<string, mixed> */
     private function readPayload(): array
     {
         $cfg = \Grav\Plugin\SwagStorePlugin::pluginConfig($this->grav);
@@ -112,7 +120,7 @@ class SwagStoreAdminBridgeController extends AbstractApiController
         $masked = $key !== '' ? (str_repeat('•', max(8, strlen($key) - 4)) . substr($key, -4)) : '';
 
         return [
-            'config' => $cfg,
+            'config' => self::redactConfig($cfg),
             'printify_token_set' => $key !== '',
             'printify_token_masked' => $masked,
         ];

@@ -1,7 +1,7 @@
 name: Swag Store
 slug: swag-store
 type: plugin
-version: 0.3.0
+version: 0.3.1
 description: Printify swag storefront for Grav — API sync, /swag catalog, Messenger swag tags. Pro adds Stripe checkout + agency packs.
 icon: shopping-bag
 author:
@@ -11,14 +11,14 @@ author:
 homepage: https://swag.gravmud.site
 bugs: https://github.com/GravMUD/grav-plugin-swag-store/discussions
 docs: https://swag.gravmud.site
-bugs: https://github.com/GravMUD/grav-plugin-swag-store/discussions
-docs: https://gravfans.live/swag
 keywords: grav, gravfans, printify, swag, merch, pod, messenger
 license: MIT
 compatibility:
-  grav: ['1.7', '2.0']
+  grav: ['2.0']
 dependencies:
-  - { name: grav, version: '>=1.7.0' }
+  - { name: grav, version: '>=2.0.0' }
+  - { name: admin2, version: '>=1.0.0' }
+  - { name: api, version: '>=1.0.0' }
 form:
   validation: loose
   fields:
@@ -49,7 +49,7 @@ form:
       label: API prefix
       default: api/swag-store
     printify_api_token:
-      type: text
+      type: password
       label: Printify API token
       help: From Printify → My Profile → Connections. Stored in site config — keep backups private.
     printify_shop_id:

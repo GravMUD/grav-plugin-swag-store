@@ -50,13 +50,7 @@ class SwagStoreApi
             if ($sub === 'catalog' && $method === 'GET') {
                 require_once __DIR__ . '/SwagStoreCatalog.php';
                 $catalog = new SwagStoreCatalog($this->grav, $this->config);
-                $this->respond($catalog->getCatalog(false));
-                return;
-            }
-            if ($sub === 'sync' && $method === 'POST') {
-                require_once __DIR__ . '/SwagStoreCatalog.php';
-                $catalog = new SwagStoreCatalog($this->grav, $this->config);
-                $this->respond($catalog->syncFromPrintify());
+                $this->respond($catalog->getCatalog(false, false));
                 return;
             }
             $this->fail('Not found', 404);
@@ -72,7 +66,7 @@ class SwagStoreApi
         return [
             'ok' => true,
             'plugin' => 'swag-store',
-            'version' => '0.1.0-alpha',
+            'version' => '0.3.1',
             'printifyConfigured' => $token !== '',
             'checkoutMode' => (string) ($this->config['checkout_mode'] ?? 'printify_url'),
         ];

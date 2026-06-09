@@ -20,7 +20,7 @@ class SwagStoreCatalog
     /**
      * @return array<string, mixed>
      */
-    public function getCatalog(bool $refresh = false): array
+    public function getCatalog(bool $refresh = false, bool $syncOnMiss = true): array
     {
         $cacheFile = $this->cachePath();
         if (!$refresh && is_file($cacheFile)) {
@@ -28,6 +28,10 @@ class SwagStoreCatalog
             if ($cached !== []) {
                 return $cached;
             }
+        }
+
+        if (!$syncOnMiss) {
+            return $this->demoCatalogPayload();
         }
 
         return $this->syncFromPrintify();
@@ -63,6 +67,9 @@ class SwagStoreCatalog
         }
 
         $storeBase = rtrim(trim((string) ($this->config['printify_store_base_url'] ?? '')), '/');
+        $sharePercent = (int) ($this->config['grav_revenue_share_percent'] ?? 0);
+        $shareNote = trim((string) ($this->config['grav_revenue_share_note'] ?? ''));
+
         $payload = [
             'ok' => true,
             'storeName' => 'Swag Store',
@@ -70,8 +77,8 @@ class SwagStoreCatalog
             'syncedAt' => gmdate('c'),
             'currency' => 'USD',
             'storeUrl' => $storeBase,
-            'gravSharePercent' => (int) ($this->config['grav_revenue_share_percent'] ?? 20),
-            'gravShareNote' => 'Net profit share pledged to the Grav CMS Team on GetGRAV! campaign merch.',
+            'gravSharePercent' => $sharePercent,
+            'gravShareNote' => $shareNote,
             'products' => $products !== [] ? $products : $this->demoProducts(),
         ];
 
@@ -82,13 +89,33 @@ class SwagStoreCatalog
     /**
      * @return array<int, array<string, mixed>>
      */
+    /** @return array<string, mixed> */
+    private function demoCatalogPayload(): array
+    {
+        $storeBase = rtrim(trim((string) ($this->config['printify_store_base_url'] ?? '')), '/');
+        $sharePercent = (int) ($this->config['grav_revenue_share_percent'] ?? 0);
+        $shareNote = trim((string) ($this->config['grav_revenue_share_note'] ?? ''));
+
+        return [
+            'ok' => true,
+            'storeName' => 'Swag Store',
+            'source' => 'demo',
+            'syncedAt' => null,
+            'currency' => 'USD',
+            'storeUrl' => $storeBase,
+            'gravSharePercent' => $sharePercent,
+            'gravShareNote' => $shareNote,
+            'products' => $this->demoProducts(),
+        ];
+    }
+
     private function demoProducts(): array
     {
         return [
             [
                 'id' => 'demo-tee',
-                'title' => 'GetGRAV! Tee',
-                'description' => 'GET above the rally mark — campaign homage, not official Grav branding.',
+                'title' => 'Campaign Tee',
+                'description' => 'Demo product — sync Printify from Admin2 to replace with your catalog.',
                 'priceLabel' => '$28',
                 'status' => 'coming-soon',
                 'source' => 'demo',
@@ -98,10 +125,8 @@ class SwagStoreCatalog
 
     private function cachePath(): string
     {
-        $dir = GRAV_ROOT . '/user/data/swag-store';
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0755, true);
-        }
+        $dir = $this->grav['locator']->findResource('user-data://swag-store', true, true);
+
         return $dir . '/catalog.json';
     }
 
