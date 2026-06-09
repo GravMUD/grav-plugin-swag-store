@@ -1,0 +1,65 @@
+title: Swag Store
+form:
+  validation: loose
+  fields:
+    tabs:
+      type: tabs
+      fields:
+        general:
+          type: tab
+          title: General
+          fields:
+            enabled:
+              type: toggle
+              label: Plugin Status
+              highlight: 1
+              default: 0
+              options:
+                1: Enabled
+                0: Disabled
+              validate:
+                type: bool
+            edition:
+              type: select
+              label: Edition
+              default: lite
+              help: Lite = MIT · Printify sync + storefront + Messenger tags. Pro adds Stripe checkout (when shipped).
+              options:
+                lite: Swag Store Lite (MIT)
+                pro: Swag Store Pro
+            route_prefix:
+              type: text
+              label: Storefront URL prefix
+              default: swag
+            api_prefix:
+              type: text
+              label: API prefix
+              default: api/swag-store
+            checkout_mode:
+              type: select
+              label: Checkout mode
+              default: printify_url
+              options:
+                printify_url: Printify publish URL (link out)
+                stripe_embed: Stripe on-site (Pro)
+        printify:
+          type: tab
+          title: Printify
+          fields:
+            printify_note:
+              type: section
+              title: Printify connection
+              text: 'Sync from Admin2 → Swag Store cockpit or POST /api/v1/swag-cockpit/admin/sync after saving token + shop ID.'
+            printify_api_token:
+              type: password
+              label: Printify API token
+              help: Printify → My Profile → Connections. Stored in site config — keep backups private.
+            printify_shop_id:
+              type: text
+              label: Printify shop ID
+              help: Numeric shop ID from your Printify dashboard URL
+            printify_store_base_url:
+              type: url
+              label: Pop-up store URL
+              default: 'https://getgrav.printify.me'
+              help: Customer checkout base for Buy now links

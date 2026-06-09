@@ -1,0 +1,9 @@
+enabled: false
+edition: lite
+route_prefix: swag
+api_prefix: api/swag-store
+storefront_theme: auto
+printify_api_token: ''
+printify_shop_id: ''
+printify_store_base_url: ''
+checkout_mode: printify_url

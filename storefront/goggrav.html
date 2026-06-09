@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GetGRAV! Swag — Wear the groundswell</title>
+  <meta name="description" content="GetGRAV! merch. 20% net profit to the Grav CMS Team. Printify-powered storefront.">
+  <meta name="keywords" content="GetGRAV, swag, merch, Grav CMS, campaign, Printify">
+  <!-- GOGGRAV_SEO -->
+  <link rel="icon" href="/goggrav/assets/getgrav-favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/goggrav/assets/getgrav-favicon.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="/goggrav/assets/getgrav-favicon-180.png" sizes="180x180">
+  <link rel="stylesheet" href="/goggrav/assets/goggrav.css">
+</head>
+<body class="gg-body">
+  <div class="gg-planetoids" aria-hidden="true">
+    <div class="gg-planet gg-planet--blue"></div>
+    <div class="gg-planet gg-planet--red"></div>
+    <div class="gg-planet gg-planet--moon"></div>
+  </div>
+  <canvas id="gg-starfield" aria-hidden="true"></canvas>
+
+  <div class="gg-banner">
+    <strong>20% net to Grav</strong> — merch that funds the castle, not a rival product lane
+  </div>
+
+  <div class="gg-wrap">
+    <div class="gg-nav-shell" id="gg-nav-shell">
+      <nav class="gg-nav">
+        <a href="/goggrav" class="gg-nav-brand">
+          <img src="/goggrav/assets/getgrav-logo.svg" alt="GetGRAV!" class="gg-nav-logo" width="534" height="209">
+        </a>
+        <div class="gg-nav-links">
+          <a href="/goggrav" class="gg-nav-link">Campaign</a>
+          <a href="/goggrav/comparisons" class="gg-nav-link">Compare CMS</a>
+          <a href="/goggrav/leaderboard" class="gg-nav-link">Leaderboard</a>
+          <a href="/goggrav/swag" class="gg-nav-link is-active">GetGRAV! Swag</a>
+          <a href="/goggrav/anthem" class="gg-nav-link">Anthem</a>
+        </div>
+      </nav>
+    </div>
+
+    <header class="gg-swag-head">
+      <p class="gg-kicker">Merch · Printify · live</p>
+      <h1 class="gg-swag-title">GetGRAV! Swag</h1>
+      <p class="gg-swag-lead">Wear the groundswell. Fund the castle.</p>
+    </header>
+
+    <p id="swag-share-note" class="gg-note" hidden></p>
+    <div id="swag-grid" class="gg-merch-grid">Loading catalog…</div>
+
+    <p class="gg-foot">
+      <a href="/goggrav">Back to campaign</a> ·
+      <a href="https://getgrav.org/premium" rel="noopener">Grav Premium</a> ·
+      <a href="https://gravmud.site" rel="noopener">GravMUD</a> · FutureVision Labs
+    </p>
+  </div>
+
+  <script src="/goggrav/assets/goggrav-starfield.js"></script>
+  <script>
+    (function () {
+      var nav = document.getElementById('gg-nav-shell');
+      if (nav) {
+        window.addEventListener('scroll', function () {
+          nav.classList.toggle('is-scrolled', window.scrollY > 8);
+        }, { passive: true });
+      }
+    })();
+  </script>
+  <script src="assets/swag.js"></script>
+  <script src="/goggrav/assets/goggrav-messenger.js"></script>
+</body>
+</html>

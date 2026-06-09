@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swag Store — Printify merch on Grav</title>
+  <meta name="description" content="FREE MIT Printify storefront for Grav 2.0. Sync catalog, /swag shop, pop-up checkout, Messenger tags. Team DC receipt.">
+  <meta property="og:title" content="Swag Store for Grav">
+  <meta property="og:description" content="Merch that ships itself. Printify prints — you host the vibe. 🛍️">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0810;
+      --fg: #fff5f8;
+      --muted: #c9a8b8;
+      --coral: #ff5e3a;
+      --rose: #e91e8c;
+      --plum: #6b2d5c;
+      --gold: #ffc857;
+      --mint: #2dd4a8;
+      --card: rgba(255, 245, 248, 0.04);
+      --border: rgba(255, 180, 200, 0.14);
+      --glow: rgba(233, 30, 140, 0.42);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Jost', ui-sans-serif, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 85% 55% at 10% -5%, rgba(255, 94, 58, 0.38), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 92% 8%, rgba(233, 30, 140, 0.35), transparent 50%),
+        radial-gradient(ellipse 75% 55% at 50% 105%, rgba(107, 45, 92, 0.4), transparent 55%),
+        linear-gradient(180deg, #1a0a14 0%, var(--bg) 42%, #08060c 100%);
+      z-index: -2;
+      animation: skyShift 16s ease-in-out infinite alternate;
+    }
+    @keyframes skyShift {
+      0% { filter: hue-rotate(0deg) brightness(1); }
+      100% { filter: hue-rotate(10deg) brightness(1.06); }
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: -1;
+    }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.5rem;
+      backdrop-filter: blur(14px);
+      background: rgba(12, 8, 16, 0.75);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      color: var(--fg);
+    }
+    .logo span { color: var(--gold); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-fire {
+      background: linear-gradient(135deg, var(--coral), var(--rose));
+      color: #fff;
+      box-shadow: 0 0 28px var(--glow);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px var(--glow); }
+      50% { box-shadow: 0 0 36px rgba(255, 94, 58, 0.5); }
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #d4a017, var(--gold));
+      color: #2a1800;
+    }
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 3rem;
+      text-align: center;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem; }
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+    }
+    .pill.hot { border-color: rgba(255, 200, 87, 0.4); color: var(--gold); }
+    .bag { font-size: 3.5rem; display: block; margin-bottom: 0.5rem; filter: drop-shadow(0 0 24px rgba(255, 200, 87, 0.35)); }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      line-height: 1.08;
+      margin: 0 0 1rem;
+      letter-spacing: -0.02em;
+    }
+    .gradient {
+      background: linear-gradient(135deg, var(--gold), var(--coral), var(--rose));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub { max-width: 42rem; margin: 0 auto 1rem; color: var(--muted); font-size: 1.05rem; }
+    .hero-quote { font-style: italic; color: var(--rose); opacity: 0.9; margin-bottom: 1.75rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin: 0 0 0.5rem;
+    }
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      margin: 0 0 1.5rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .stat {
+      padding: 1.25rem;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-align: center;
+    }
+    .stat b { display: block; font-size: 1.75rem; color: var(--gold); font-family: 'Space Grotesk', sans-serif; }
+    .stat span { font-size: 0.82rem; color: var(--muted); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .feature {
+      padding: 1.5rem;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .feature-icon { font-size: 1.75rem; margin-bottom: 0.75rem; }
+    .feature h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+    .feature p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    .feature code { font-size: 0.82rem; color: var(--gold); }
+    .steps {
+      counter-reset: step;
+      display: grid;
+      gap: 1rem;
+    }
+    .step {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      align-items: start;
+    }
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      width: 2.25rem;
+      height: 2.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--coral), var(--rose));
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .step h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+    .step p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .terminal {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      font-family: 'ui-monospace', 'Cascadia Code', monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+    .prompt { color: var(--gold); }
+    .comment { color: var(--muted); }
+    footer {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--rose); }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <nav class="nav">
+    <a class="logo" href="#">🛍️ Swag <span>Store</span></a>
+    <div class="nav-links">
+      <a class="btn btn-ghost" href="#features">Features</a>
+      <a class="btn btn-ghost" href="#printify">Printify</a>
+      <a class="btn btn-fire" href="https://github.com/GravMUD/grav-plugin-swag-store/releases">Get it FREE</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="pill-row">
+      <span class="pill hot">MIT · Lite free forever</span>
+      <span class="pill">Printify POD</span>
+      <span class="pill">Grav 2.0</span>
+      <span class="pill">Team DC</span>
+    </div>
+    <span class="bag" aria-hidden="true">🛍️</span>
+    <h1>Merch that<br><span class="gradient">ships itself</span></h1>
+    <p class="hero-sub"><strong>Swag Store</strong> syncs your Printify catalog to flat-file JSON, serves a gorgeous <code>/swag</code> storefront, and links checkout to your Pop-Up Store. No Shopify tax. No warehouse cosplay.</p>
+    <p class="hero-quote">"Andy builds the cathedral. We hang the merch rack in the lobby."</p>
+    <div class="hero-actions">
+      <a class="btn btn-fire" href="https://github.com/GravMUD/grav-plugin-swag-store">⭐ Star on GitHub</a>
+      <a class="btn btn-gold" href="https://github.com/GravMUD/grav-plugin-swag-store/releases">Download release</a>
+      <a class="btn btn-ghost" href="https://gravfans.live">GravFans.Live</a>
+    </div>
+  </header>
+
+  <section>
+    <p class="section-label">Social stack merch lane</p>
+    <h2>One plugin. One receipt.</h2>
+    <div class="stats">
+      <div class="stat"><b>$0</b><span>Lite license</span></div>
+      <div class="stat"><b>1</b><span>Printify sync</span></div>
+      <div class="stat"><b>/swag</b><span>storefront route</span></div>
+      <div class="stat"><b>∞</b><span>tee energy</span></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <p class="section-label">Why it hits different</p>
+    <h2>Not another SaaS mall.</h2>
+    <div class="grid-3">
+      <div class="feature">
+        <div class="feature-icon">🖨️</div>
+        <h3>Printify sync</h3>
+        <p>API pull → <code>user/data/swag-store/catalog.json</code>. Admin2 one-click sync. Mortal-host friendly.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🛒</div>
+        <h3>Pop-Up checkout</h3>
+        <p>Lite edition links to your <code>*.printify.me</code> store. Stripe on-site comes in Pro.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">💬</div>
+        <h3>Messenger tags</h3>
+        <p><code>:hoodie:</code> shortcodes in GravFans Messenger → product thumb + shop link.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🧪</div>
+        <h3>Admin2 native</h3>
+        <p>Swag Store cockpit — token, shop ID, sync, catalog preview. Good Grav citizen: no admin-next.yaml writes.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎉</div>
+        <h3>GetGRAV! ready</h3>
+        <p>Pairs with goggrav campaign merch hub. Groundswell not fork.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📦</div>
+        <h3>Embed anywhere</h3>
+        <p><code>:::swag</code> fence on <code>.mud</code> pages — or plain <code>/swag</code> with zero MUD required.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="printify">
+    <p class="section-label">Ship it</p>
+    <h2>Printify Pop-Up Store setup</h2>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>Create shop + publish products</h3>
+          <p>Sign up at printify.com · connect providers · enable <strong>Pop-Up Store</strong> · note your <code>https://yourshop.printify.me</code> URL.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Generate API token</h3>
+          <p>My Profile → Connections → Printify API → Generate. Copy once — store in <code>swag-store.yaml</code> (never commit to git).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Copy Shop ID</h3>
+          <p>From dashboard URL: <code>printify.com/app/store/products/<strong>27732683</strong></code> — that number is your shop ID.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Install + sync</h3>
+          <p>Install plugin · paste config · Admin2 → Swag Store → <strong>Sync Printify</strong> · visit <code>/swag</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <p class="section-label">Sixty seconds</p>
+    <h2>Install</h2>
+    <div class="terminal">
+      <span class="prompt">grav $</span> bin/gpm direct-install https://github.com/GravMUD/grav-plugin-swag-store/releases/download/0.3.0/grav-plugin-swag-store.zip<br>
+      <span class="prompt">grav $</span> bin/grav cache<br>
+      <span class="comment"># Enable in Admin2 → Plugins → paste Printify token + shop ID → Sync → /swag</span>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>FutureVision Labs · Team DC · Grav Social Stack</strong></p>
+    <p>
+      <a href="https://github.com/GravMUD/grav-plugin-swag-store">GitHub</a> ·
+      <a href="https://github.com/GravMUD/grav-plugin-swag-store/discussions">Discussions</a> ·
+      <a href="https://javabean.gravmud.site">JavaBean</a> ·
+      <a href="https://eventz.gravmud.site">Eventz</a>
+    </p>
+    <p>MIT licensed · free forever · groundswell not fork</p>
+  </footer>
+</body>
+</html>
