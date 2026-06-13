@@ -17,7 +17,10 @@ class SwagStorePlugin extends Plugin
     public static function getSubscribedEvents(): array
     {
         $events = [
-            'onPluginsInitialized' => [['onPluginsInitializedEarly', 100000]],
+            'onPluginsInitializedEarly' => [
+                ['interceptPublicApi', 100001],
+                ['onPluginsInitializedEarly', 100000],
+            ],
             'onPagesInitialized' => ['onPagesInitialized', 0],
             'onPageNotFound' => ['onPagesInitialized', 0],
             'onTwigSiteVariables' => ['onTwigSiteVariables', 0],
@@ -45,15 +48,11 @@ class SwagStorePlugin extends Plugin
 
     public function onPluginsInitializedEarly(): void
     {
-        if (!$this->isEnabled() || !self::supportsGravApiBridge()) {
+        if (!$this->isEnabled()) {
             return;
         }
 
-        require_once __DIR__ . '/classes/SwagStoreApiBridgeController.php';
-        require_once __DIR__ . '/classes/SwagStoreAdminBridgeController.php';
-        require_once __DIR__ . '/classes/SwagStoreApi.php';
         require_once __DIR__ . '/classes/SwagStoreRouter.php';
-
         $cfg = self::pluginConfig($this->grav);
         $uiPrefix = trim((string) ($cfg['route_prefix'] ?? 'swag'), '/');
         $path = trim((string) $this->grav['uri']->path(), '/');
@@ -65,6 +64,37 @@ class SwagStorePlugin extends Plugin
         $legacyEmbed = $uiPrefix !== '' && $path === $uiPrefix && isset($_GET['embed']);
         if ($isAsset || $isEmbed || $legacyEmbed) {
             (new SwagStoreRouter($this->grav, $cfg))->handle();
+        }
+
+        if (!self::supportsGravApiBridge()) {
+            return;
+        }
+
+        require_once __DIR__ . '/classes/SwagStoreApiBridgeController.php';
+        require_once __DIR__ . '/classes/SwagStoreAdminBridgeController.php';
+        require_once __DIR__ . '/classes/SwagStoreApi.php';
+    }
+
+    /** Direct public JSON — bypass Grav API middleware when /api/v1/* bridge fails. */
+    public function interceptPublicApi(): void
+    {
+        if (!$this->isEnabled() || $this->isAdmin()) {
+            return;
+        }
+
+        $cfg = self::pluginConfig($this->grav);
+        $legacy = trim((string) ($cfg['api_prefix'] ?? 'api/swag-store'), '/');
+        $prefixes = array_values(array_unique([$legacy, SwagStoreSite::apiRoute($cfg)]));
+        $path = trim((string) $this->grav['uri']->path(), '/');
+
+        foreach ($prefixes as $apiPrefix) {
+            if ($apiPrefix === '' || ($path !== $apiPrefix && !str_starts_with($path, $apiPrefix . '/'))) {
+                continue;
+            }
+
+            require_once __DIR__ . '/classes/SwagStoreApi.php';
+            (new \Grav\Plugin\SwagStore\SwagStoreApi($this->grav, $cfg))->handle($path, $apiPrefix);
+            exit;
         }
     }
 

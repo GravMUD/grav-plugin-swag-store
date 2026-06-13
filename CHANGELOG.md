@@ -1,3 +1,10 @@
+# v0.3.2
+## 06/12/2026
+
+1. [](#bugfix)
+    * **Grav API `/api/v1/*` 500 on RC5 deploys** — public catalog at `/api/swag-store` via early `interceptPublicApi()`
+    * **Twig/catalog URLs** — default to legacy direct path, not `/api/v1/swag-store`
+
 # v0.3.1
 ## 06/09/2026
 

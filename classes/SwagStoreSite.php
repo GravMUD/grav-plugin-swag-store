@@ -14,12 +14,7 @@ class SwagStoreSite
     /** @param array<string, mixed> $config */
     public static function apiRoute(array $config): string
     {
-        $route = trim((string) ($config['api_prefix'] ?? 'api/swag-store'), '/');
-        if (self::supportsGravApiBridge()) {
-            return 'api/v1/swag-store';
-        }
-
-        return $route;
+        return trim((string) ($config['api_prefix'] ?? 'api/swag-store'), '/');
     }
 
     /** @param array<string, mixed> $config */

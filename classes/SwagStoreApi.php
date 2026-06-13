@@ -66,7 +66,7 @@ class SwagStoreApi
         return [
             'ok' => true,
             'plugin' => 'swag-store',
-            'version' => '0.3.1',
+            'version' => '0.3.2',
             'printifyConfigured' => $token !== '',
             'checkoutMode' => (string) ($this->config['checkout_mode'] ?? 'printify_url'),
         ];
