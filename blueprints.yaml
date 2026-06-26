@@ -1,7 +1,7 @@
 name: Swag Store
 slug: swag-store
 type: plugin
-version: 0.3.2
+version: 0.3.3
 description: Printify swag storefront for Grav — API sync, /swag catalog, Messenger swag tags. Pro adds Stripe checkout + agency packs.
 icon: shopping-bag
 author:
